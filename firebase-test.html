@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResolveX – Firebase Test</title><link rel="stylesheet" href="styles.css"></head>
+<body><main>
+<h1>ResolveX – Firebase Connection Test</h1>
+<p>Project: <b>resolvex-6a83f</b>. Run this page through a local server (see README-FIREBASE.md) – Firebase modules do not load from file://.</p>
+<div class="card"><h3>1. Register / Login (Firebase Authentication)</h3>
+<input id="name" placeholder="Full name (register only)"><input id="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)">
+<div class="cta-row"><button class="btn outline" id="reg">Register</button><button class="btn primary" id="login">Login</button><button class="btn ghost" id="logout">Logout</button></div>
+<p id="userInfo" class="hint">Not logged in</p></div>
+<div class="card"><h3>2. Submit a complaint (Firestore + Storage)</h3>
+<input id="title" placeholder="Complaint title"><textarea id="desc" rows="4" placeholder="Description (20+ characters)"></textarea>
+<div class="cta-row"><button class="btn primary" id="submitBtn">Submit to Firebase</button></div><p id="submitInfo" class="hint"></p></div>
+<div class="card"><h3>3. Track by ID (Firestore)</h3>
+<div class="track-row"><input id="trackId" placeholder="RVX-2026-...."><button class="btn primary" id="trackBtn">Track</button></div><pre id="trackOut" style="white-space:pre-wrap"></pre></div>
+<p id="err" class="error"></p>
+</main>
+<script type="module">
+import { fbRegister, fbLogin, fbLogout, fbOnUser, fbSubmitGrievance, fbTrack } from "./firebase-app.js";
+const $=id=>document.getElementById(id); const showErr=e=>{$("err").textContent=e?("Error: "+(e.message||e)):"";};
+fbOnUser(u=>{$("userInfo").textContent=u?("Logged in: "+u.email+" (UID: "+u.uid+")"):"Not logged in";});
+$("reg").onclick=async()=>{try{showErr("");await fbRegister($("name").value,$("email").value.trim(),$("pw").value,"Student");alert("Registered in Firebase Auth ✔");}catch(e){showErr(e);}};
+$("login").onclick=async()=>{try{showErr("");await fbLogin($("email").value.trim(),$("pw").value);alert("Logged in ✔");}catch(e){showErr(e);}};
+$("logout").onclick=()=>fbLogout();
+$("submitBtn").onclick=async()=>{try{showErr("");const r=await fbSubmitGrievance({title:$("title").value,description:$("desc").value,category:"Other",department:"Administration"});$("submitInfo").textContent="Submitted ✔ Tracking ID: "+r.trackingId;$("trackId").value=r.trackingId;}catch(e){showErr(e);}};
+$("trackBtn").onclick=async()=>{try{showErr("");const g=await fbTrack($("trackId").value);$("trackOut").textContent=g?JSON.stringify(g,null,2):"No complaint found with that ID";}catch(e){showErr(e);}};
+</script></body></html>

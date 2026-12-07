@@ -1,0 +1,10 @@
+rules_version = '2';
+// ResolveX – DEMO rules. Publish in Firebase Console > Storage > Rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /grievances/{id}/{file} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.size < 5 * 1024 * 1024;
+    }
+  }
+}

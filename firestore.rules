@@ -1,0 +1,21 @@
+rules_version = '2';
+// ResolveX – DEMO rules. Publish in Firebase Console > Firestore Database > Rules.
+// For production, tighten officer/admin checks using the users/{uid}.role document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /grievances/{id} {
+      allow read: if true;               // public tracking by ID in this demo model
+      allow create: if signedIn();
+      allow update: if signedIn();       // status / remarks / feedback – restrict by role in production
+      allow delete: if false;
+    }
+    match /notifications/{id} {
+      allow read, create: if signedIn();
+      allow update: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

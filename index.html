@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResolveX – Smart Institution Grievance & Complaint Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#" data-nav="home"><span class="logo">R</span> ResolveX</a>
+  <nav class="nav-links">
+    <a href="#" data-nav="home">Home</a><a href="#" data-nav="submit">Submit</a><a href="#" data-nav="track">Track</a>
+    <a href="#" data-nav="dashboard" id="navDashboard" class="hidden">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="themeToggle" title="Toggle dark mode">🌙</button>
+    <button class="icon-btn hidden" id="bellBtn" title="Notifications">🔔 <span id="bellCount" class="badge hidden">0</span></button>
+    <span id="userChip" class="user-chip hidden"></span>
+    <button class="btn ghost" id="loginBtn" data-nav="login">Log in</button>
+    <button class="btn primary" data-nav="submit">Submit a Complaint</button>
+    <button class="btn ghost hidden" id="logoutBtn">Logout</button>
+  </div>
+</header>
+<main id="app">
+  <section id="view-home" class="view">
+    <div class="hero">
+      <p class="eyebrow">SIH26264 · Institution Grievance Portal</p>
+      <h1>Your Voice Matters. We Make Institutions Better.</h1>
+      <p class="sub">Report institutional problems, track their resolution in real time, communicate with responsible authorities, and get transparent updates — all in one place.</p>
+      <div class="cta-row"><button class="btn primary large" data-nav="submit">Submit a Complaint</button><button class="btn outline large" data-nav="track">Track Your Complaint</button></div>
+      <div class="stats" id="heroStats"></div>
+      <p class="demo-note">Statistics are calculated from the records stored in this demo.</p>
+    </div>
+    <section class="section"><h2>How It Works</h2><div class="grid3">
+      <div class="card"><h3>1. Submit</h3><p>Describe the issue, pick a category and department, or let the smart suggestion help you. Anonymous reporting is available.</p></div>
+      <div class="card"><h3>2. Track</h3><p>Get a unique reference ID instantly and follow every status change on a transparent timeline.</p></div>
+      <div class="card"><h3>3. Resolve</h3><p>Officers review, assign, work on and resolve the case. You are notified at each step and can give feedback or reopen.</p></div>
+    </div></section>
+    <section class="section"><h2>Complaint Categories</h2><div class="chips" id="categoryChips"></div></section>
+    <section class="section"><h2>Features</h2><div class="grid3">
+      <div class="card"><h3>Transparent Tracking</h3><p>10-status workflow with a complete activity timeline and audit trail.</p></div>
+      <div class="card"><h3>Role-Based Dashboards</h3><p>Separate Student, Grievance Officer and Administrator dashboards.</p></div>
+      <div class="card"><h3>Smart Assistance</h3><p>Category &amp; priority suggestions, duplicate detection, summaries and escalation flags — officers can always override.</p></div>
+      <div class="card"><h3>Privacy First</h3><p>Anonymous and sensitive complaints get restricted access. Anonymity limits are explained honestly — technical records may still identify a reporter to administrators.</p></div>
+      <div class="card"><h3>Notifications</h3><p>In-app alerts for submission, assignment, status changes, escalation and resolution.</p></div>
+      <div class="card"><h3>Analytics</h3><p>Department, category and officer-performance analytics help institutions fix recurring problems.</p></div>
+    </div></section>
+    <section class="section"><h2>FAQ</h2>
+      <details><summary>Where do I report an issue?</summary><p>Click Submit a Complaint, fill the 3-step form, and keep your reference ID.</p></details>
+      <details><summary>Can I report anonymously?</summary><p>Yes. Your name is hidden from officers, but administrators may still access technical records if required — we do not promise absolute anonymity.</p></details>
+      <details><summary>How do I move my complaint to the next stage?</summary><p>Only the assigned Grievance Officer / Administrator can change the status, from their dashboard. You can add remarks, respond when asked, and reopen a resolved case.</p></details>
+      <details><summary>What if my complaint is overdue?</summary><p>Cases past their expected date are flagged as overdue and can be escalated to the Administrator.</p></details>
+    </section>
+  </section>
+
+  <section id="view-login" class="view hidden">
+    <div class="auth-card card">
+      <h2 id="authTitle">Log in to ResolveX</h2>
+      <div class="tabs"><button id="tabLogin" class="tab active">Login</button><button id="tabRegister" class="tab">Register</button></div>
+      <form id="authForm">
+        <label class="hidden" id="nameField">Full name<input id="authName" type="text" placeholder="Your name"></label>
+        <label>Email<input id="authEmail" type="email" required placeholder="you@example.com"></label>
+        <label>Password<div class="pw-row"><input id="authPassword" type="password" required placeholder="Password"><button type="button" class="icon-btn" id="pwToggle">👁</button></div></label>
+        <label class="hidden" id="roleField">Role<select id="authRole"><option>Student</option><option>Faculty</option></select><small>Officer / Admin roles are granted by an Administrator.</small></label>
+        <p class="error" id="authError"></p>
+        <button class="btn primary full" type="submit" id="authSubmit">Log in</button>
+      </form>
+      <p><a href="#" id="forgotLink">Forgot password?</a></p>
+      <div class="demo-box"><strong>Demo accounts (password: demo1234)</strong>
+        <div class="cta-row"><button class="btn outline" data-demo="student@resolvex.demo">Student demo</button><button class="btn outline" data-demo="officer@resolvex.demo">Officer demo</button><button class="btn outline" data-demo="admin@resolvex.demo">Admin demo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-submit" class="view hidden">
+    <h2>Submit a Grievance</h2>
+    <div class="steps"><span class="step-dot active" data-stepdot="1">1 Details</span><span class="step-dot" data-stepdot="2">2 Category</span><span class="step-dot" data-stepdot="3">3 Review</span></div>
+    <form id="complaintForm" class="card">
+      <div class="form-step" data-step="1">
+        <label>Complaint title *<input id="fTitle" required minlength="5" placeholder="e.g. Broken water cooler in hostel block"></label>
+        <label>Detailed description *<textarea id="fDesc" required minlength="20" rows="5" placeholder="Describe what happened, when, and the impact…"></textarea></label>
+        <p class="hint" id="aiHint"></p>
+        <label>Location<input id="fLocation" placeholder="Building / room / area"></label>
+        <label>Date of incident<input id="fDate" type="date"></label>
+      </div>
+      <div class="form-step hidden" data-step="2">
+        <label>Category *<select id="fCategory" required></select></label>
+        <label>Department *<select id="fDepartment" required></select></label>
+        <label>Priority *<select id="fPriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label>
+        <label>Contact preference<select id="fContact"><option>In-app</option><option>Email</option><option>Phone</option></select></label>
+        <label>Attachment (name only in this standalone version)<input id="fFile" type="file"></label>
+        <p class="hint" id="filePreview"></p>
+        <label class="check"><input id="fAnonymous" type="checkbox"> Report anonymously <small>— name hidden from officers; admin technical records may still identify you.</small></label>
+        <p class="hint" id="dupWarning"></p>
+      </div>
+      <div class="form-step hidden" data-step="3">
+        <div id="reviewBox"></div>
+        <label class="check"><input id="fConfirm" type="checkbox"> I confirm the information is true to the best of my knowledge.</label>
+      </div>
+      <p class="error" id="formError"></p>
+      <div class="cta-row">
+        <button type="button" class="btn ghost" id="prevStep">Back</button>
+        <button type="button" class="btn outline" id="saveDraft">Save draft</button>
+        <button type="button" class="btn primary" id="nextStep">Next</button>
+        <button type="submit" class="btn primary hidden" id="submitFinal">Submit Complaint</button>
+      </div>
+    </form>
+    <div id="submitSuccess" class="card success hidden"></div>
+  </section>
+
+  <section id="view-track" class="view hidden">
+    <h2>Track Your Complaint</h2>
+    <div class="card">
+      <form id="trackForm" class="track-row"><input id="trackId" placeholder="Enter complaint ID, e.g. RVX-2026-0001" required><button class="btn primary" type="submit">Track</button></form>
+      <p class="error" id="trackError"></p><div id="trackResult"></div>
+    </div>
+  </section>
+
+  <section id="view-dashboard" class="view hidden">
+    <div class="dash-head"><h2 id="dashTitle">Dashboard</h2>
+      <div class="cta-row"><button class="btn outline" id="seedBtn">Load demo data</button><button class="btn ghost" id="clearDemoBtn">Remove demo data</button><button class="btn primary" data-nav="submit">+ New Grievance</button></div>
+    </div>
+    <div class="stats" id="dashStats"></div>
+    <div id="adminPanels" class="hidden">
+      <div class="grid2"><div class="card"><h3>Category-wise complaints</h3><div id="catChart"></div></div><div class="card"><h3>Department-wise complaints</h3><div id="deptChart"></div></div></div>
+      <div class="card"><h3>Officer performance &amp; Users</h3><div id="adminTable"></div></div>
+    </div>
+    <div class="card">
+      <div class="track-row"><input id="searchBox" placeholder="Search by title, ID, category…"><select id="statusFilter"><option value="">All statuses</option></select></div>
+      <div id="complaintList"></div>
+    </div>
+  </section>
+</main>
+
+<div id="detailModal" class="modal hidden"><div class="modal-card"><button class="icon-btn close" id="closeDetail">✕</button><div id="detailBody"></div></div></div>
+<div id="notifPanel" class="modal hidden"><div class="modal-card"><button class="icon-btn close" id="closeNotif">✕</button><h3>Notifications</h3><div id="notifList"></div></div></div>
+
+<button id="aiFab" class="fab">AI Help</button>
+<div id="aiPanel" class="ai-panel hidden">
+  <h3>ResolveX Assistant</h3>
+  <div id="aiChat" class="ai-chat"><p><strong>Assistant:</strong> I can guide you on submitting a complaint, tracking it, or finding the right department. I won't invent institutional policies — for official rules, contact your institution.</p></div>
+  <div class="track-row"><input id="aiInput" placeholder="Ask e.g. hostel issue which department?"><button class="btn primary" id="aiSend">Send</button></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<footer class="footer">ResolveX · SIH26264 – Institution-Related Complaint &amp; Grievance Tracking Portal · Transparent · Secure · Accountable</footer>
+<script type="module" src="app-firebase.js"></script>
+</body>
+</html>
