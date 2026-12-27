@@ -27,7 +27,7 @@
 <main id="app">
   <section id="view-home" class="view">
     <div class="hero">
-      <p class="eyebrow">BMS College of Engineering, Bengaluru · Official Grievance Portal</p>
+      <p class="eyebrow">BMS College of Engineering, Bengaluru · Student Grievance Portal</p>
       <h1>Your Voice Matters. We Make Institutions Better.</h1>
       <p class="sub">Report institutional problems, track their resolution in real time, communicate with responsible authorities, and get transparent updates — all in one place.</p>
       <div class="cta-row"><button class="btn primary large" data-nav="submit">Submit a Complaint</button><button class="btn outline large" data-nav="track">Track Your Complaint</button></div>
@@ -91,7 +91,7 @@
         <label>Department *<select id="fDepartment" required></select></label>
         <label>Priority *<select id="fPriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label>
         <label>Contact preference<select id="fContact"><option>In-app</option><option>Email</option><option>Phone</option></select></label>
-        <label>Attachment (name only in this standalone version)<input id="fFile" type="file"></label>
+        <label>Attachment (optional, max 5 MB — uploaded to Firebase Storage)<input id="fFile" type="file"></label>
         <p class="hint" id="filePreview"></p>
         <label class="check"><input id="fAnonymous" type="checkbox"> Report anonymously <small>— name hidden from officers; admin technical records may still identify you.</small></label>
         <p class="hint" id="dupWarning"></p>

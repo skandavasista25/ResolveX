@@ -11,7 +11,9 @@ service cloud.firestore {
       allow read: if true;               // public tracking by ID in this demo model
       allow create: if signedIn();
       allow update: if signedIn();       // status / remarks / feedback – restrict by role in production
-      allow delete: if false;
+      // Only demo-seeded complaints can be deleted (powers "Remove demo data"); real complaints cannot.
+      allow delete: if signedIn() && (resource.data.get('isDemo', false) == true
+                    || resource.data.description.matches('Demo complaint.*'));
     }
     match /notifications/{id} {
       allow read, create: if signedIn();

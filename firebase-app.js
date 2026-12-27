@@ -1,5 +1,5 @@
 // ResolveX – Firebase data layer (Auth + Firestore + Storage), loaded from the official Firebase CDN.
-// Mirrors the API in api.js / backend, so pages can use Firebase instead of localStorage / Express.
+// Firebase is the backend: Auth for login, Firestore for grievances, Storage for attachments.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs, updateDoc, query, where, orderBy, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -30,17 +30,20 @@ function trackingId() { return "RVX-" + new Date().getFullYear() + "-" + String(
 export async function fbSubmitGrievance(data, file) {
   const user = auth.currentUser;
   const id = trackingId();
-  let attachmentUrl = "";
-  if (file) { const r = ref(storage, `grievances/${id}/${file.name}`); await uploadBytes(r, file); attachmentUrl = await getDownloadURL(r); }
+  let attachmentUrl = "", attachmentWarning = "";
+  if (file) {
+    try { const r = ref(storage, `grievances/${id}/${file.name}`); await uploadBytes(r, file); attachmentUrl = await getDownloadURL(r); }
+    catch (e) { attachmentWarning = "Complaint submitted, but the attachment could not be uploaded (" + e.message + ")."; }
+  }
   const payload = { trackingId: id, userId: user ? user.uid : null, isAnonymous: !!data.isAnonymous,
     title: data.title, description: data.description, category: data.category, department: data.department,
     location: data.location || "", incidentDate: data.incidentDate || "", priority: data.priority || "Medium",
-    status: "Submitted", officer: "", attachmentUrl, expectedResolutionDate: new Date(Date.now() + 7 * 864e5).toISOString().slice(0,10),
+    status: "Submitted", officer: "", attachmentUrl, isDemo: !!data.isDemo, expectedResolutionDate: new Date(Date.now() + 7 * 864e5).toISOString().slice(0,10),
     timeline: [{ status: "Submitted", note: "Complaint submitted", at: new Date().toLocaleString() }],
     remarks: [], feedback: null, createdAt: serverTimestamp() };
   const refDoc = await addDoc(collection(db, "grievances"), payload);
   if (user) await addDoc(collection(db, "notifications"), { userId: user.uid, type: "submission", message: `Complaint ${id} submitted successfully.`, grievanceId: refDoc.id, createdAt: serverTimestamp() });
-  return { firestoreId: refDoc.id, trackingId: id };
+  return { firestoreId: refDoc.id, trackingId: id, attachmentWarning };
 }
 export async function fbTrack(id) {
   const q = query(collection(db, "grievances"), where("trackingId", "==", id.trim().toUpperCase()));
